@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.recetario.screens.LoginApp
 import com.example.recetario.composable.AppNav
-import com.example.recetario.utils.RegisterHelper
 
 // Actividad Contenedora
 class MainActivity : ComponentActivity() {
@@ -18,7 +17,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
-                RegisterHelper.guardarRegistro("Daniel San Juan", "dan.sanjuan@duocuc.cl", "1234567", "Chile", false, false)
                 AppNav()
             }
         }

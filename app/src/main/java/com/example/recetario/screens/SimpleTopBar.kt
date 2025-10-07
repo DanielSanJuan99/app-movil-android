@@ -1,20 +1,14 @@
 package com.example.recetario.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -22,58 +16,41 @@ fun SimpleTopBar(
     title: String,
     showBack: Boolean,
     onBack: (() -> Unit)? = null,
-    onNavigateToList: (() -> Unit)? = null,
-    onNavigateToPerfil: (() -> Unit)? = null,
-    onNavigateToNovedades: (() -> Unit)? = null,
-    onNavigateToLogin: (() -> Unit)? = null
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
+    // TODO: MODIFICAR COLOR
     TopAppBar(
         title = { Text(title) },
         navigationIcon = {
-            if (showBack) {
+            if (showBack && onBack != null) {
                 IconButton(onClick = { onBack?.invoke() }) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Atrás")
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Volver")
                 }
-            } else {
-                IconButton(onClick = { expanded = true }) {
-                    Icon(Icons.Filled.Menu, contentDescription = "Menú")
-                }
-                // Aquí desplegamos el menú hamburguesa
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Listado Calorías") },
-                        onClick = {
-                            expanded = false
-                            onNavigateToList?.invoke()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Mi Perfil") },
-                        onClick = {
-                            expanded = false
-                            onNavigateToPerfil?.invoke()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Novedades") },
-                        onClick = {
-                            expanded = false
-                            onNavigateToNovedades?.invoke()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Cerrar Sesión") },
-                        onClick = {
-                            expanded = false
-                            onNavigateToLogin?.invoke()
-                        }
-                    )
-                }
+            }
+        },
+        actions = actions,
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color(0xFFC76E2E),
+            titleContentColor = Color.White
+        )
+    )
+}
+
+@Preview
+@Composable
+fun PreviewSimpleTopBarWithActions() {
+    SimpleTopBar(
+        title = "TopBar con Acciones",
+        showBack = true,
+        onBack = {},
+        actions = {
+            IconButton(onClick = { /* Acción 1 */ }) {
+                Icon(Icons.Default.Edit, contentDescription = "Editar")
+            }
+            IconButton(onClick = { /* Acción 2 */ }) {
+                Icon(Icons.Default.Delete, contentDescription = "Borrar")
             }
         }
     )

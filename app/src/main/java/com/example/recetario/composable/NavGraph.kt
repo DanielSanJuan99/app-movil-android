@@ -9,11 +9,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.recetario.navigation.Routes
 
-import com.example.recetario.screens.LoginApp
-import com.example.recetario.screens.HomeScreen
-import com.example.recetario.screens.RegisterScreen
-import com.example.recetario.screens.ForgotPasswordScreen
-import com.example.recetario.screens.RecipeListScreen
+/** Pantallas a navegar*/
+import com.example.recetario.screens.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,27 +34,42 @@ fun AppNav() {
         composable(Routes.FORGOT) {
             ForgotPasswordScreen(onBack = { navController.popBackStack() })
         }
-        /*composable(Routes.HOME) { HomeScreen(onBack = { navController.popBackStack() }) }*/
-
         composable(Routes.HOME) {
             HomeScreen(
-                onBack = { navController.popBackStack() },
-                onNavigateToNutricion = { total ->
-                    navController.navigate("nutricio/$total")
+                onNavigateToReceta = {recetaId ->
+                    navController.navigate(Routes.RECETA_DETAIL_SCREEN(recetaId))
                 },
-
-                // ✅ nuevas navegaciones para el menú
-                onNavigateToPerfil = { navController.navigate(Routes.REGISTER) },
-                onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
-                onNavigateToList = { navController.navigate(Routes.LIST) }
+                onNavigateToCreate = {
+                    navController.navigate(Routes.NEW_RECETA)
+                }
             )
         }
-
-        // ✅ Nueva pantalla: Listado de Calorías
-        composable(Routes.LIST) {
-            RecipeListScreen(
-                onBack = { navController.popBackStack() },
-                onNavigateToLogin = { navController.navigate(Routes.LOGIN) }
+        composable(
+            route = Routes.RECETA_DETAIL,
+            arguments = listOf(
+                navArgument("recetaId") { type = NavType.IntType } // Es un argumento obligatorio
+            )
+        ) { backStackEntry ->
+            val recetaId = backStackEntry.arguments?.getInt("recetaId")!!
+            DescRecetaScreen(
+                navController = navController,
+                recetaId = recetaId
+            )
+        }
+        composable(
+            route = Routes.RECETA,
+            arguments = listOf(
+                navArgument("recetaId") {
+                    type = NavType.IntType
+                    defaultValue = -1
+                }
+            )
+        ) { backStackEntry ->
+            val recetaId = backStackEntry.arguments?.getInt("recetaId")
+            val finalRecetaId = if (recetaId == -1) null else recetaId
+            RecetaScreen(
+                navController = navController,
+                recetaId = finalRecetaId
             )
         }
     }

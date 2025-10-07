@@ -1,300 +1,254 @@
 package com.example.recetario.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.RestaurantMenu
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.recetario.screens.SimpleTopBar
-import com.example.recetario.model.Persona
-import com.example.recetario.interfaces.Suma
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import com.example.recetario.R
 
-data class FoodItem(
-    val nombre: String,
-    val kcal: Int
-)
+import com.example.recetario.data.RecetarioApplication
+import com.example.recetario.model.Receta
+
 @Composable
 fun HomeScreen (
-    onBack: () -> Unit = {},
-    onNavigateToNutricion: (Int) -> Unit = {},
-    onNavigateToPerfil: () -> Unit = {},
-    onNavigateToLogin: () -> Unit = {},
-    onNavigateToList: () -> Unit = {}
+    onNavigateToReceta: (Int) -> Unit = {},
+    onNavigateToCreate: () -> Unit = {}
 ) {
-    var totalKcal by remember { mutableStateOf(0) } // Semana 3: uso de var, tipos básicos y operadores aritméticos
+    val application = LocalContext.current.applicationContext as RecetarioApplication
+    val repository = application.repository
+
+    val listaRecetas by repository.todasLasRecetas.collectAsState(initial = emptyList())
 
     Scaffold(
         topBar = {
             // Usa tu propio SimpleTopBar existente
             SimpleTopBar(
-                title = "Home",
-                showBack = false,
-                onNavigateToList = onNavigateToList,
-                onNavigateToPerfil = onNavigateToPerfil,
-                onNavigateToNovedades = { /* pendiente */ },
-                onNavigateToLogin = onNavigateToLogin
+                title = "Mis Recetas",
+                showBack = false
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onNavigateToCreate,
+                containerColor = Color(0xFFC76E2E),
+                contentColor = Color(0xFFFFFFFF),
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = 6.dp,
+                    pressedElevation = 8.dp
+                ),
+                shape = MaterialTheme.shapes.large
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Crear receta")
+            }
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Semana 3: condicionales, operadores y bucles (en NutritionSyntaxSection)
-            NutritionSyntaxSection(onTotalChanged = { totalKcal = it })
-
-            // Semana 4: ejemplos de POO (clases, objetos, herencia, interfaces, colecciones)
-            PooPracticeSection()
-
-            // --- BOTÓN FINAL ---
-            Button(
-                onClick = { onNavigateToNutricion(totalKcal) },
-                modifier = Modifier.fillMaxWidth()
+        if (listaRecetas.isEmpty()) {
+            EmptyState(
+                modifier = Modifier
+                    .padding(padding),
+                onAddClick = onNavigateToCreate
+            )
+        } else {
+            LazyColumn (
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Ir a NutricioScreen ($totalKcal kcal)")
-            }
-        }
-    }
-}
+                item {
+                    Column {
+                        Text(
+                            "Recetas creadas",
+                            style = MaterialTheme.typography.titleLarge
+                        )
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun NutritionSyntaxSection(
-    onTotalChanged: (Int) -> Unit = {}      //  PASO 4 CLASE 5
-
-) {
-    // Campos simples
-    var nombre by rememberSaveable { mutableStateOf("") }
-    var kcal   by rememberSaveable { mutableStateOf("") }
-
-    var items by remember {
-        mutableStateOf(
-            mutableListOf(
-                FoodItem("Manzana", 95),
-                FoodItem("Avena", 150)
-            )
-        )
-    }
-
-    var resumen by remember { mutableStateOf("") }
-
-    fun toIntSafe(text: String): Int = text.trim().toIntOrNull() ?: 0
-
-    fun agregar() {
-        if (nombre.isBlank()) return
-        val nuevo = FoodItem(nombre, toIntSafe(kcal))
-        items = (items + nuevo).toMutableList()
-        nombre = ""
-        kcal   = ""
-    }
-
-    fun eliminar(item: FoodItem) {
-        items = items.toMutableList().also { it.remove(item) }
-    }
-
-
-    fun calcular() {
-
-        if (items.isEmpty()) {
-            resumen = "No hay comidas en la minuta"
-            return
-        }
-
-        // FOR: sumar todas las kcal
-        var totalKcal = 0
-        for (f in items) {
-            totalKcal += f.kcal
-        }
-        val promedio = totalKcal / items.size
-
-        // WHEN: clasificación simple
-        val categoria = when {
-            promedio < 100        -> "Bajo"
-            promedio in 100..200  -> "Medio"
-            else                  -> "Alto"
-        }
-
-
-        // DO-WHILE: recordatorio simple
-        var c = 0
-        var recordatorio = ""
-        do {
-            recordatorio += "✔ "
-            c++
-        } while (c < 3)
-
-        resumen = "Total: $totalKcal kcal | Promedio: $promedio | Cat: $categoria | $recordatorio"
-
-
-        //  PASO 5 CLASE 5
-        onTotalChanged(totalKcal) // notifica el valor al HomeScreen
-    }
-
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Nombre platillo
-            OutlinedTextField(
-                value = nombre,
-                onValueChange = { nombre = it },
-                label = { Text("Nombre Platillo") },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            //
-            OutlinedTextField(
-                value = kcal,
-                onValueChange = { kcal = it },
-                label = { Text("Ingedientes") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                minLines = 4,
-                maxLines = 10
-            )
-
-            OutlinedTextField(
-                value = kcal,
-                onValueChange = { kcal = it },
-                label = { Text("Preparación") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                minLines = 4,
-                maxLines = 10
-            )
-
-            // Botones simples, uno debajo del otro
-            Button (
-                onClick = { agregar() },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFC76E2E),  // anaranjado
-                    contentColor = Color.White                  // texto blanco
-                )
-            ) {
-                Text("Agregar")
-            }
-
-            // Lista simple de los alimentos, sin LazyColumn
-//            Column(modifier = Modifier.fillMaxWidth()) {
-//                items.forEach { item ->
-//                    Text("${item.nombre} - ${item.kcal} kcal")
-//                }
-//            }
-//            if (resumen.isNotEmpty()) {
-//                Text("Resultados:")
-//                Text(resumen)
-//            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PooPracticeSection(){
-
-    val persona = Persona("Ana", 30).apply { ocupacion = "Ingeniera" }
-    val suma = Suma().ejecutar(5, 3)
-
-
-    // COLECCIONES → ahora una lista de objetos FoodItem
-    val alimentos = listOf(
-        FoodItem("Manzana", 95),
-        FoodItem("Avena", 150),
-        FoodItem("Pollo a la plancha", 200),
-        FoodItem("Ensalada verde", 80)
-    )
-
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-//            ListItem(
-//                headlineContent = { Text("Clase y Objeto") },
-//                supportingContent = { Text(persona.descripcion()) },
-//                leadingContent = {
-//                    Icon(
-//                        Icons.Filled.Person,
-//                        contentDescription = "Clase/Objeto",
-//                        tint = Color.Blue
-//                    )
-//                }
-//            )
-//            Divider()
-
-            // INTERFACES
-//            ListItem(
-//                headlineContent = { Text("Interfaz") },
-//                supportingContent = { Text("Resultado suma: $suma") },
-//                leadingContent = { Icon(Icons.Filled.Info, contentDescription = "Interfaz") }
-//            )
-//            Divider()
-            // COLECCIONES
-            Text("Recetas creadas", style = MaterialTheme.typography.titleMedium)
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.heightIn(max = 200.dp) // evita que ocupe toda la pantalla
-            ) {
-                items(alimentos.size) { index ->
-                    val alimento = alimentos[index]
-                    ListItem(
-                        headlineContent = { Text(alimento.nombre) },
-                        supportingContent = { Text("${alimento.kcal} kcal") },
-                        leadingContent = {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = "Alimento",   tint = Color.Blue)
-                        }
+                        Text(
+                            "Tienes ${listaRecetas.size} recetas guardadas",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.Gray
+                        )
+                    }
+                }
+                items(listaRecetas) { receta ->
+                    FoodItemCard(
+                        receta = receta,
+                        onClick = { onNavigateToReceta(receta.id) }
                     )
-                    Divider()
                 }
             }
-            Divider()
         }
     }
 }
 
+@Composable
+fun FoodItemCard (
+    receta: Receta,
+    onClick: () -> Unit
+) {
+    ElevatedCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column (
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.RestaurantMenu,
+                contentDescription = "Icono de receta",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
+            )
+
+            Text(
+                receta.nombre,
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Text(receta.descripcion,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Gray
+            )
+
+            Row (
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Tiempo de preparación
+                Icon (
+                    imageVector = Icons.Default.Timer,
+                    contentDescription = "Icono de tiempo",
+                    tint = Color.Gray
+                )
+                Text (
+                    "${receta.tiempoPreparacion + receta.tiempoCoccion} min",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+
+                // Porciones
+                Icon (
+                    imageVector = Icons.Default.People,
+                    contentDescription = "Icono de tiempo",
+                    tint = Color.Gray
+                )
+                Text (
+                    "${receta.porciones} porc.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+            }
+
+        }
+    }
+}
+
+@Composable
+fun EmptyState(
+    modifier: Modifier = Modifier,
+    onAddClick: () -> Unit // Función para llamar cuando se presiona el botón
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_receta_placeholder),
+            contentDescription = "Recipe Image",
+            modifier = Modifier.size(230.dp)
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Tu recetario está vacío",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Presiona el botón 'Añadir' para crear tu primera receta y empezar a cocinar.",
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Button(
+            onClick = onAddClick,
+            shape = RoundedCornerShape(16.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFC76E2E), // Color de fondo del botón
+                contentColor = Color(0xFFFFFFFF)    // Color del texto y del icono dentro del botón
+            )
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize)
+            )
+            Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
+            Text("Añadir primera receta")
+        }
+    }
+}
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewHome () {
     MaterialTheme {
         HomeScreen ()
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Composable
+fun PreviewEmptyState() {
+    MaterialTheme {
+        EmptyState(onAddClick = {})
     }
 }
