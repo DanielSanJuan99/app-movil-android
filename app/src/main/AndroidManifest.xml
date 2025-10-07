@@ -10,8 +10,9 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Recetario">
-        <activity
+        android:theme="@style/Theme.Recetario"
+        android:name=".data.RecetarioApplication">
+    <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"

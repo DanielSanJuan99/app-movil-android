@@ -14,13 +14,17 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
     secondary = PurpleGrey80,
-    tertiary = Pink80
+    tertiary = Pink80,
+    background = AppBackground, // Color para el fondo general
+    surface = AppBackground,    // Color para superficies como Scaffold, Card, etc.
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Purple40,
     secondary = PurpleGrey40,
-    tertiary = Pink40
+    tertiary = Pink40,
+    background = AppBackground, // Color para el fondo general
+    surface = AppBackground,    // Color para superficies como Scaffold, Card, etc.
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),

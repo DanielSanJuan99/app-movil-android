@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.recetario.utils.RegisterHelper
+import com.example.recetario.data.RecetarioApplication
+import com.example.recetario.data.RecetarioRepository
+import com.example.recetario.model.Persona
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,23 +62,19 @@ fun RegisterScreen(onBack: () -> Unit) {
     var nombre by remember { mutableStateOf("") }
     var correo by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var showPassword by remember { mutableStateOf(false) }
-
+    var password_validar by remember { mutableStateOf("") }
     // Combo (dropdown) accesible
     val paises = listOf("Chile", "Argentina", "Perú", "Ecuador", "Brasil", "México")
     var paisExpanded by remember { mutableStateOf(false) }
     var paisSelected by remember { mutableStateOf(paises.first()) }
-
     var recibeNoticias by remember { mutableStateOf(false) }
     var recibeOfertas by remember { mutableStateOf(false) }
-
 
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current   // 👈 aquí obtienes el context
 
-
-    //Parte 2 a ver si alcanzamos  (hasta aqui la parte 2)
-
+    val scope = rememberCoroutineScope()
+    val repository = (context.applicationContext as RecetarioApplication).repository
 
     Scaffold(
         topBar = { SimpleTopBar(title = "Registro", showBack = true, onBack = onBack) }
@@ -92,12 +93,7 @@ fun RegisterScreen(onBack: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-
-                // Encabezado (anunciado por lectores)
                 Text("Formulario de Registro", fontSize = 22.sp)
-
-
-                // INPUTS — con ayudas para lectores y buen tamaño
 
                 OutlinedTextField(
                     value = nombre,
@@ -106,7 +102,6 @@ fun RegisterScreen(onBack: () -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-
 
                 OutlinedTextField(
                     value = correo,
@@ -133,8 +128,19 @@ fun RegisterScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                OutlinedTextField(
+                    value = password_validar,
+                    onValueChange = { password_validar = it },
+                    label = { Text("Reingrese Contraseña") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-                // Combo simple
                 ExposedDropdownMenuBox(
                     expanded = paisExpanded,
                     onExpandedChange = { paisExpanded = !paisExpanded }
@@ -147,7 +153,9 @@ fun RegisterScreen(onBack: () -> Unit) {
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = paisExpanded)
                         },
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = paisExpanded,
@@ -164,7 +172,6 @@ fun RegisterScreen(onBack: () -> Unit) {
                         }
                     }
                 }
-
 
                 // Checklist
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -186,16 +193,34 @@ fun RegisterScreen(onBack: () -> Unit) {
                     Button(
                         onClick = {
                             /* Registrar */
-
-                            val res = RegisterHelper.guardarRegistro(nombre, correo, password, paisSelected, recibeNoticias, recibeOfertas)
+                            val res = RegisterHelper.validarRegistro(
+                                nombre,
+                                correo,
+                                password,
+                                password_validar,
+                                paisSelected
+                            )
 
                             //reusltado de la validacion
                             if (res.ok) {
-                                Toast.makeText(context, "Datos guardados correctamente", Toast.LENGTH_LONG).show()
-                            } else {
-                                Toast.makeText(context, res.errores.joinToString("\n"), Toast.LENGTH_LONG).show()
-                            }
+                                scope.launch {
+                                    val nuevaPersona = Persona(
+                                        nombre = nombre,
+                                        correo = correo,
+                                        password = password,
+                                        pais = paisSelected,
+                                        recibeNoticias = recibeNoticias,
+                                        recibeOfertas = recibeOfertas
+                                    )
 
+                                    repository.insertarPersona(nuevaPersona)
+                                    Toast.makeText(context, "Datos guardados correctamente", Toast.LENGTH_LONG).show()
+                                    onBack()
+                                }
+                            } else {
+                                val erroresStr = res.errores.joinToString("\n")
+                                Toast.makeText(context, erroresStr, Toast.LENGTH_LONG).show()
+                            }
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF1976D2), // azul

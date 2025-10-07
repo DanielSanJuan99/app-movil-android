@@ -1,11 +1,15 @@
 package com.example.recetario.model
 
-class Persona (val nombre: String, var edad: Int) {
-    // PROPIEDAD mutable
-    var ocupacion: String = "Desconocida"
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
-    // MÉTODO de la clase
-    fun descripcion(): String {
-        return "$nombre tiene $edad años y trabaja como $ocupacion"
-    }
-}
+@Entity(tableName = "personas_table")
+data class Persona (
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val nombre: String,
+    val correo: String,
+    val password: String,
+    val pais: String,
+    val recibeNoticias: Boolean,
+    val recibeOfertas: Boolean
+)
